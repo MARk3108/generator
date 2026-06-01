@@ -1,0 +1,25 @@
+networks:
+  bank-net:
+    external: true
+  processor-internal:
+    external: true
+
+services:
+
+  generator:
+    build:
+      context: ./src
+      dockerfile: Dockerfile
+    container_name: generator
+    restart: unless-stopped
+    networks:
+      - bank-net
+      - processor-internal
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_DSN: postgresql://bank:bank_pass@processor-postgres:5432/bank_registry
+      ANOMALY_RATE: "0.05"
+      EMIT_INTERVAL_SEC: "1"
+      BATCH_SIZE: "50"
+    volumes:
+      - ./src:/app
